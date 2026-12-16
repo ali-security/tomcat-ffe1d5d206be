@@ -683,6 +683,11 @@ public abstract class Http2TestBase extends TomcatBaseTest {
         openClientConnection(tls, null);
     }
 
+    protected void openClientConnection(boolean tls, boolean autoAckSettings) throws IOException {
+        openClientConnection(tls);
+        output.setAutoAckSettings(autoAckSettings);
+    }
+
     protected void openClientConnection(boolean tls, String sniHostName) throws IOException {
         SocketFactory socketFactory = tls ? TesterSupport.configureClientSsl() : SocketFactory.getDefault();
         // Open a connection
@@ -1088,6 +1093,12 @@ public abstract class Http2TestBase extends TomcatBaseTest {
 
     public class TestOutput implements Output, HeaderEmitter {
 
+        private boolean autoAckSettings = true;
+
+        public void setAutoAckSettings(boolean autoAckSettings) {
+            this.autoAckSettings = autoAckSettings;
+        }
+
         private StringBuffer trace = new StringBuffer();
         private String lastStreamId = "0";
         private ConnectionSettingsRemote remoteSettings = new ConnectionSettingsRemote("-1");
@@ -1226,7 +1237,9 @@ public abstract class Http2TestBase extends TomcatBaseTest {
                 trace.append("0-Settings-Ack\n");
             } else {
                 trace.append("0-Settings-End\n");
-                sendSettings(0, true);
+                if (autoAckSettings) {
+                    sendSettings(0, true);
+                }
             }
         }
 
