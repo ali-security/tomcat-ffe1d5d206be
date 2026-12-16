@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import jakarta.servlet.ServletContext;
+
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -178,6 +180,13 @@ public class TestDefaultServletPut extends TomcatBaseTest {
 
         Assert.assertEquals(200,  rc);
         Assert.assertEquals(expectedEndText, responseBody.toString());
+
+        // Partial PUT must not leave a predictable, path-derived temporary
+        // file (or any other leftover) in the context temp directory
+        File tempDir = (File) ctxt.getServletContext().getAttribute(ServletContext.TEMPDIR);
+        Assert.assertFalse(new File(tempDir, ".test.txt").exists());
+        String[] leftovers = tempDir.list((dir, name) -> name.startsWith("put-part-"));
+        Assert.assertTrue(leftovers == null || leftovers.length == 0);
     }
 
 
