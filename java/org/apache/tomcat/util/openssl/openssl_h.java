@@ -204,6 +204,15 @@ public class openssl_h {
     public static int X509_V_OK() {
         return X509_V_OK;
     }
+    private static final int X509_V_ERR_UNABLE_TO_GET_CRL = (int)3L;
+    /**
+     * {@snippet lang=c :
+     * #define X509_V_ERR_UNABLE_TO_GET_CRL 3
+     * }
+     */
+    public static int X509_V_ERR_UNABLE_TO_GET_CRL() {
+        return X509_V_ERR_UNABLE_TO_GET_CRL;
+    }
     private static final int X509_V_ERR_CRL_HAS_EXPIRED = (int)12L;
     /**
      * {@snippet lang=c :
@@ -2411,6 +2420,37 @@ public class openssl_h {
         try {
             if (TRACE_DOWNCALLS) {
                 traceDowncall("X509_STORE_CTX_get_error_depth", ctx);
+            }
+            return (int) mh$.invokeExact(ctx);
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static MethodHandle X509_STORE_CTX_get_num_untrusted$MH() {
+        class Holder {
+            static final FunctionDescriptor DESC = FunctionDescriptor.of(
+                openssl_h.C_INT,
+                openssl_h.C_POINTER
+            );
+
+            static final MethodHandle MH = Linker.nativeLinker().downcallHandle(
+                    openssl_h.findOrThrow("X509_STORE_CTX_get_num_untrusted"),
+                    DESC);
+        }
+        return Holder.MH;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * int X509_STORE_CTX_get_num_untrusted(X509_STORE_CTX *ctx)
+     * }
+     */
+    public static int X509_STORE_CTX_get_num_untrusted(MemorySegment ctx) {
+        var mh$ = X509_STORE_CTX_get_num_untrusted$MH();
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("X509_STORE_CTX_get_num_untrusted", ctx);
             }
             return (int) mh$.invokeExact(ctx);
         } catch (Throwable ex$) {
